@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Spatynex site-v10 — full render-grade pass: EVERY visible element is a render in the owner's mockup style (makar-visual-1): circuit background plate, glass header slab with neon lettering printed in the glass, glass contact chips, tile2 package renders. Approved v9 mechanics unchanged: one screen, no scroll, fly-together + blink light-up, hover/tap fly-out with in-tile info, touch two-tap, reduced-motion path. Facebook chip is DOM glass (render generation unavailable); its text is DOM by design. -->
+<!-- Spatynex site-v10 — full render-grade pass: EVERY visible element is a render in the owner's mockup style (makar-visual-1): circuit background plate, glass header slab with neon lettering printed in the glass, glass contact chips, tile2 package renders. Approved v9 mechanics unchanged: one screen, no scroll, fly-together + blink light-up, hover/tap fly-out with in-tile info, touch two-tap, reduced-motion path. Facebook chip: label is DOM glass, icon is a render (assets/chip-facebook.webp). -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -103,16 +103,13 @@ body{
 .chip img{height:100px; width:auto; display:block; border-radius:16px;
   box-shadow:0 14px 30px rgba(0,0,0,.5)}
 .chip:hover img{filter:brightness(1.18)}
-/* Facebook chip: DOM glass in the same style (render generation unavailable) */
+/* Facebook chip: DOM label + render icon */
 .chip-dom{display:flex; align-items:stretch; gap:10px; line-height:normal}
 .chip-label{display:flex; align-items:center; padding:10px 18px; border-radius:14px; font-size:16.5px; letter-spacing:.02em;
   background:linear-gradient(155deg, rgba(255,166,66,.13), rgba(20,11,5,.94));
   border:1px solid rgba(255,176,84,.42); box-shadow:inset 0 0 16px rgba(255,121,0,.12)}
-.chip-ico{width:52px; display:grid; place-items:center; border-radius:14px;
-  background:linear-gradient(155deg, rgba(255,166,66,.16), rgba(20,11,5,.94));
-  border:1px solid rgba(255,176,84,.5); box-shadow:inset 0 0 14px rgba(255,121,0,.2)}
-.chip-ico svg{width:24px; height:24px; fill:var(--amber2)}
-.chip-dom:hover .chip-label, .chip-dom:hover .chip-ico{filter:brightness(1.25)}
+.chip img.chip-ico-img{width:52px; height:52px; border-radius:14px; box-shadow:none}
+.chip-dom:hover .chip-label, .chip-dom:hover .chip-ico-img{filter:brightness(1.25)}
 /* ---------- footer bar ---------- */
 .footerbar{position:absolute; left:36px; right:36px; bottom:20px; min-height:44px; display:flex; align-items:center; justify-content:center;
   padding:8px 18px; border-radius:10px; text-align:center;
@@ -172,7 +169,7 @@ body{
   .hint{display:none}
   .contacts{left:20px; right:20px; bottom:74px; align-items:center}
   .chip img{height:62px}
-  .chip-dom{height:62px} .chip-label{font-size:13.5px; padding:9px 14px} .chip-ico{width:44px}
+  .chip-dom{height:62px} .chip-label{font-size:13.5px; padding:9px 14px} .chip img.chip-ico-img{width:44px; height:44px}
   .footerbar{left:20px; right:20px; bottom:16px; font-size:9.5px; letter-spacing:.05em; line-height:1.55}
 }
 </style>
@@ -270,7 +267,7 @@ body{
       </a>
       <a class="chip chip-dom" href="https://www.facebook.com/profile.php?id=61597061044310" target="_blank" rel="noopener" aria-label="Facebook: Spatynex Inc.">
         <span class="chip-label">Spatynex Inc.</span>
-        <span class="chip-ico"><svg viewBox="0 0 24 24"><path d="M13.5 21.5v-7h2.45l.4-3.05H13.5V9.5c0-.88.25-1.48 1.53-1.48h1.6V5.3c-.28-.04-1.23-.12-2.33-.12-2.3 0-3.88 1.4-3.88 3.98v2.29H8v3.05h2.42v7h3.08z"/></svg></span>
+        <img class="chip-ico-img" src="assets/chip-facebook.webp" alt="" width="1109" height="1102">
       </a>
     </div>
 
