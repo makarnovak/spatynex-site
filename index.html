@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Spatynex site-v9 — top-grade pass: tile2 renders (1600px masters in tiles/, web copies tiles-web/ 900px WebP q85) seated in the approved v8 mechanics; glow rebalanced for the richer renders. -->
+<!-- Spatynex site-v10 — full render-grade pass: EVERY visible element is a render in the owner's mockup style (makar-visual-1): circuit background plate, glass header slab with neon lettering printed in the glass, glass contact chips, tile2 package renders. Approved v9 mechanics unchanged: one screen, no scroll, fly-together + blink light-up, hover/tap fly-out with in-tile info, touch two-tap, reduced-motion path. Facebook chip is DOM glass (render generation unavailable); its text is DOM by design. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -20,20 +20,22 @@ body{
   font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   -webkit-font-smoothing:antialiased;
 }
-/* ---------- backdrop: vignette + circuit traces ---------- */
+/* ---------- backdrop: render-grade circuit plate + vignette ---------- */
 .bg{position:fixed; inset:0; z-index:0; pointer-events:none;
-  background:
-    radial-gradient(1100px 620px at 50% 30%, rgba(255,121,0,.10), rgba(255,121,0,0) 62%),
-    radial-gradient(900px 700px at 85% 90%, rgba(255,121,0,.06), rgba(255,121,0,0) 60%),
-    radial-gradient(closest-side at 50% 45%, #0d0805 0%, #050403 78%);
+  background:#050403 url("assets/bg.webp") center center / cover no-repeat;
 }
-.circuits{position:absolute; inset:0; width:100%; height:100%; opacity:.55}
+.bg::after{content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(1150px 640px at 50% 30%, rgba(0,0,0,.16), rgba(0,0,0,0) 62%),
+    radial-gradient(760px 520px at 88% 76%, rgba(3,2,1,.58), rgba(3,2,1,0) 70%),
+    radial-gradient(closest-side at 50% 46%, rgba(0,0,0,0) 52%, rgba(3,2,1,.52) 100%);
+}
 /* ---------- stage: fixed design canvas, JS-scaled to fit any screen ---------- */
 .viewport{position:fixed; inset:0; z-index:1; display:flex; align-items:center; justify-content:center}
 .stage{position:relative; width:var(--dw); height:var(--dh); flex:none; transform-origin:center center}
 /* ---------- 3D scene ---------- */
 .scene{position:absolute; left:0; top:0; width:100%; height:690px; perspective:1500px; perspective-origin:50% 42%}
-.plane{position:absolute; left:50%; top:50%; width:1120px; height:600px; margin:-300px 0 0 -560px;
+.plane{position:absolute; left:50%; top:50%; width:1120px; height:600px; margin:-344px 0 0 -560px;
   transform-style:preserve-3d; transform:rotateX(50deg) rotateZ(-32deg)}
 .tile-wrap{position:absolute; transform-style:preserve-3d}
 .tile{
@@ -57,14 +59,14 @@ body{
   background:linear-gradient(90deg, transparent, var(--amber2) 25%, var(--amber) 75%, transparent);
   box-shadow:0 0 10px rgba(255,150,40,.55);
 }
-/* ---------- real rendered tile images (v8): the face IS the render ---------- */
-.pkg .face{padding:0; background:#0d0805}
+/* ---------- rendered faces: package tiles + header slab ---------- */
+.pkg .face, .hdr .face{padding:0; background:#0d0805}
 .tile-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:16px; display:block}
 /* fly-out: tile leaves the plane, faces the visitor. It NEVER grows beyond its own
    box — the info is an overlay inside the tile, so it cannot overlap the tagline
    band or the contact chips (the v7/Lovable defect). */
 .tile:hover, .tile:focus-visible, .tile.fly{
-  transform:rotateZ(32deg) rotateX(-50deg) translateZ(110px) translateY(34px) scale(1.06);
+  transform:rotateZ(32deg) rotateX(-50deg) translateZ(84px) translateY(46px) scale(1.03);
 }
 .tile:focus-visible{outline:2px solid var(--amber2); outline-offset:4px}
 .tile:hover .face, .tile:focus-visible .face, .tile.fly .face{filter:brightness(1.08) saturate(1.04)}
@@ -82,34 +84,35 @@ body{
 .info p{margin:0; font-size:13.5px; line-height:1.45; color:#EADCC4; text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .meta{margin-top:8px; font-size:11.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--amber2)}
 .cta{margin-top:7px; font-size:13.5px; font-weight:700; color:var(--amber-hi)}
-/* ---------- header tile ---------- */
-.brand{font-size:57px; font-weight:800; letter-spacing:.045em; line-height:1.02; color:var(--amber-hi);
-  text-shadow:0 0 6px rgba(255,190,100,.9), 0 0 18px rgba(255,140,30,.85), 0 0 44px rgba(255,121,0,.65), 0 0 90px rgba(255,121,0,.4)}
-.brand .dot{color:var(--amber)}
-.h-sub{margin-top:8px; font-size:18px; font-weight:600; color:#F6E8CF}
-.h-loc{margin-top:3px; font-size:13.5px; letter-spacing:.04em; color:var(--muted)}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 /* ---------- tagline bar ---------- */
 .tagline .face{display:flex; align-items:center; justify-content:center; padding:0 16px}
-.tagline-txt{font-size:20px; font-weight:800; letter-spacing:.16em; text-align:center; white-space:nowrap;
+.tagline-txt{font-size:17px; font-weight:800; letter-spacing:.11em; text-align:center; white-space:nowrap;
   background:linear-gradient(92deg,#FFE1B0, var(--amber2) 48%, var(--amber)); -webkit-background-clip:text; background-clip:text; color:transparent;
   filter:drop-shadow(0 0 10px rgba(255,140,30,.45))}
 /* ---------- decorative mini cubes ---------- */
 .cube{position:absolute; width:30px; height:30px; border-radius:7px; transform:translateZ(26px);
   background:linear-gradient(150deg, rgba(60,34,12,.9), rgba(14,8,4,.95)); border:1px solid rgba(255,176,84,.35);
   box-shadow:inset 0 0 12px rgba(255,121,0,.18)}
-/* ---------- contacts (flat, screen space) ---------- */
-.hint{position:absolute; left:36px; bottom:86px; font-size:12.5px; letter-spacing:.05em; color:rgba(201,178,148,.85)}
+/* ---------- contacts (flat, screen space): render chips ---------- */
+.hint{position:absolute; left:36px; bottom:86px; font-size:12.5px; letter-spacing:.05em; color:rgba(201,178,148,.85); transition:opacity .3s ease}
+.stage:has(.tile.pkg:hover) .hint, .stage:has(.tile.pkg.fly) .hint{opacity:0}
 .hint b{color:var(--amber2); font-weight:700}
-.contacts{position:absolute; right:36px; bottom:78px; display:flex; flex-direction:column; gap:10px; align-items:flex-end}
-.chip{display:flex; align-items:stretch; gap:10px; text-decoration:none; color:var(--paper)}
-.chip-label{display:flex; align-items:center; padding:10px 16px; border-radius:10px; font-size:14.5px; letter-spacing:.02em;
+.contacts{position:absolute; right:36px; bottom:74px; display:flex; flex-direction:column; gap:12px; align-items:flex-end}
+.chip{display:block; text-decoration:none; color:var(--paper); line-height:0}
+.chip img{height:100px; width:auto; display:block; border-radius:16px;
+  box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.chip:hover img{filter:brightness(1.18)}
+/* Facebook chip: DOM glass in the same style (render generation unavailable) */
+.chip-dom{display:flex; align-items:stretch; gap:10px; line-height:normal}
+.chip-label{display:flex; align-items:center; padding:10px 18px; border-radius:14px; font-size:16.5px; letter-spacing:.02em;
   background:linear-gradient(155deg, rgba(255,166,66,.13), rgba(20,11,5,.94));
   border:1px solid rgba(255,176,84,.42); box-shadow:inset 0 0 16px rgba(255,121,0,.12)}
-.chip-ico{width:44px; display:grid; place-items:center; border-radius:10px;
+.chip-ico{width:52px; display:grid; place-items:center; border-radius:14px;
   background:linear-gradient(155deg, rgba(255,166,66,.16), rgba(20,11,5,.94));
   border:1px solid rgba(255,176,84,.5); box-shadow:inset 0 0 14px rgba(255,121,0,.2)}
-.chip-ico svg{width:20px; height:20px; fill:var(--amber2)}
-.chip:hover .chip-label, .chip:hover .chip-ico{filter:brightness(1.25)}
+.chip-ico svg{width:24px; height:24px; fill:var(--amber2)}
+.chip-dom:hover .chip-label, .chip-dom:hover .chip-ico{filter:brightness(1.25)}
 /* ---------- footer bar ---------- */
 .footerbar{position:absolute; left:36px; right:36px; bottom:20px; min-height:44px; display:flex; align-items:center; justify-content:center;
   padding:8px 18px; border-radius:10px; text-align:center;
@@ -135,14 +138,14 @@ body{
   }
   .tile::before{animation:slabglow .95s ease backwards; animation-delay:calc(var(--d,0s) + .9s)}
   @keyframes slabglow{0%{opacity:.2} 16%{opacity:1} 30%{opacity:.35} 47%{opacity:1} 61%{opacity:.6} 100%{opacity:1}}
-  .brand{animation:neon 1.5s linear backwards; animation-delay:1.05s}
+  .hdr .tile-img{animation:neon 1.5s linear backwards; animation-delay:1.05s}
   @keyframes neon{
-    0%{opacity:.25; text-shadow:none}
-    8%{opacity:1; text-shadow:0 0 6px rgba(255,190,100,.9), 0 0 18px rgba(255,140,30,.85), 0 0 44px rgba(255,121,0,.65)}
-    14%{opacity:.35; text-shadow:none}
-    22%{opacity:1; text-shadow:0 0 6px rgba(255,190,100,.9), 0 0 22px rgba(255,140,30,.9), 0 0 52px rgba(255,121,0,.7)}
-    30%{opacity:.55}
-    42%{opacity:1}
+    0%{opacity:.25; filter:brightness(.6)}
+    8%{opacity:1; filter:brightness(1.12)}
+    14%{opacity:.4; filter:brightness(.7)}
+    22%{opacity:1; filter:brightness(1.15)}
+    30%{opacity:.6}
+    42%{opacity:1; filter:brightness(1)}
     100%{opacity:1}
   }
   .cube{animation:cubefloat 5.5s ease-in-out infinite alternate}
@@ -154,73 +157,50 @@ body{
   :root{--dw:520px; --dh:980px}
   .scene{height:706px; perspective:2000px}
   .plane{width:470px; height:780px; margin:-390px 0 0 -235px; transform:rotateX(40deg) rotateZ(0deg)}
-  .tile:hover, .tile:focus-visible, .tile.fly{transform:rotateZ(0deg) rotateX(-40deg) translateZ(110px) translateY(34px) scale(1.05)}
-  .brand{font-size:38px}
-  .h-sub{font-size:14.5px} .h-loc{font-size:11.5px}
+  .tile:hover, .tile:focus-visible, .tile.fly{transform:rotateZ(0deg) rotateX(-40deg) translateZ(88px) translateY(44px) scale(1.04)}
   .tagline-txt{font-size:13px; letter-spacing:.09em}
   .info{padding:28px 11px 9px} .info p{font-size:11px; line-height:1.38}
   .meta{font-size:9px; margin-top:5px} .cta{font-size:11px; margin-top:4px}
-  .face{padding:13px 15px} .pkg .face{padding:0}
-  .w-header{left:60px !important; top:8px !important; width:350px !important; height:118px !important}
-  .w-tagline{left:60px !important; top:136px !important; width:350px !important; height:44px !important}
-  .w-quick{left:26px !important; top:200px !important; width:215px !important; height:215px !important}
-  .w-op{left:258px !important; top:200px !important; width:215px !important; height:215px !important}
-  .w-can{left:26px !important; top:440px !important; width:215px !important; height:215px !important}
-  .w-ent{left:258px !important; top:440px !important; width:215px !important; height:215px !important}
+  .face{padding:13px 15px} .pkg .face, .hdr .face{padding:0}
+  .w-header{left:60px !important; top:4px !important; width:350px !important; height:143px !important}
+  .w-tagline{left:60px !important; top:155px !important; width:350px !important; height:42px !important}
+  .w-quick{left:26px !important; top:212px !important; width:215px !important; height:215px !important}
+  .w-op{left:258px !important; top:212px !important; width:215px !important; height:215px !important}
+  .w-can{left:26px !important; top:444px !important; width:215px !important; height:215px !important}
+  .w-ent{left:258px !important; top:444px !important; width:215px !important; height:215px !important}
   .cube{display:none}
   .hint{display:none}
-  .contacts{left:20px; right:20px; bottom:74px; align-items:stretch}
-  .chip{width:100%} .chip-label{flex:1; font-size:13px; padding:9px 13px} .chip-ico{width:40px}
-  .footerbar{left:20px; right:20px; bottom:16px; font-size:10px; letter-spacing:.07em; line-height:1.55}
+  .contacts{left:20px; right:20px; bottom:74px; align-items:center}
+  .chip img{height:62px}
+  .chip-dom{height:62px} .chip-label{font-size:13.5px; padding:9px 14px} .chip-ico{width:44px}
+  .footerbar{left:20px; right:20px; bottom:16px; font-size:9.5px; letter-spacing:.05em; line-height:1.55}
 }
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true">
-  <svg class="circuits" viewBox="0 0 1280 880" preserveAspectRatio="none">
-    <g stroke="rgba(255,140,26,.20)" stroke-width="1.5" fill="none">
-      <path d="M-10 690 H300 L360 750 H640"/>
-      <path d="M-10 730 H210 L280 800 H520"/>
-      <path d="M1290 640 H1010 L950 700 H760"/>
-      <path d="M1290 210 H1080 L1010 150 H840"/>
-      <path d="M120 880 V790 L190 720"/>
-      <path d="M1150 880 V770 L1080 700"/>
-      <path d="M-10 180 H140 L210 120 H420"/>
-      <path d="M640 880 V810"/>
-    </g>
-    <g fill="rgba(255,160,60,.4)">
-      <circle cx="300" cy="690" r="3.5"/><circle cx="640" cy="750" r="3.5"/><circle cx="210" cy="730" r="3"/>
-      <circle cx="1010" cy="640" r="3.5"/><circle cx="1080" cy="210" r="3"/><circle cx="140" cy="180" r="3"/>
-      <circle cx="640" cy="810" r="3"/><circle cx="1150" cy="770" r="3"/>
-    </g>
-    <g fill="none" stroke="rgba(255,160,60,.30)" stroke-width="1.5">
-      <rect x="452" y="742" width="9" height="9"/><rect x="1052" y="632" width="9" height="9"/><rect x="402" y="112" width="9" height="9"/>
-    </g>
-  </svg>
-</div>
+<div class="bg" aria-hidden="true"></div>
 
 <div class="viewport">
   <div class="stage" id="stage">
     <div class="scene">
       <div class="plane">
 
-        <div class="tile-wrap w-header" style="left:26px; top:16px; width:620px; height:152px; --d:.05s; --dx:-190px; --dy:-130px; --dr:-7deg">
-          <div class="tile">
+        <div class="tile-wrap w-header" style="left:16px; top:0px; width:600px; height:246px; --d:.05s; --dx:-190px; --dy:-130px; --dr:-7deg">
+          <div class="tile hdr" role="img" aria-label="Spatynex Inc. — Digital Architecture for Business. St. John's, Newfoundland and Labrador, Canada.">
             <div class="face">
-              <div class="brand">SPATYNEX INC<span class="dot">.</span></div>
-              <div class="h-sub">Digital Architecture for Business</div>
-              <div class="h-loc">St. John&rsquo;s, Newfoundland and Labrador, Canada</div>
+              <img class="tile-img" src="assets/header.webp" alt="" width="1280" height="524">
+              <span class="sr-only">SPATYNEX INC. Digital Architecture for Business. St. John&rsquo;s, Newfoundland and Labrador, Canada.</span>
             </div>
           </div>
         </div>
 
-        <div class="tile-wrap tagline w-tagline" style="left:26px; top:182px; width:620px; height:52px; --d:.16s; --dx:-240px; --dy:40px; --dr:5deg">
+        <div class="tile-wrap tagline w-tagline" style="left:72px; top:270px; width:568px; height:44px; --d:.16s; --dx:-240px; --dy:40px; --dr:5deg">
           <div class="tile">
             <div class="face"><div class="tagline-txt">DIGITAL ARCHITECTURE. BUILT FOR BUSINESS.</div></div>
           </div>
         </div>
 
-        <div class="tile-wrap w-ent" style="left:700px; top:16px; width:260px; height:260px; --d:.27s; --dx:210px; --dy:-120px; --dr:8deg">
+        <div class="tile-wrap w-ent" style="left:688px; top:0px; width:260px; height:260px; --d:.27s; --dx:210px; --dy:-120px; --dr:8deg">
           <a class="tile pkg" id="tile-enterprise" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Enterprise%20%2F%20Turnkey" aria-label="Enterprise / Turnkey — Discovery $1,440. Book a Strategy Call.">
             <div class="face">
               <img class="tile-img" src="tiles-web/tile-enterprise.webp" alt="Enterprise / Turnkey — Discovery $1,440" width="900" height="900">
@@ -233,7 +213,7 @@ body{
           </a>
         </div>
 
-        <div class="tile-wrap w-quick" style="left:46px; top:292px; width:260px; height:260px; --d:.38s; --dx:-160px; --dy:170px; --dr:6deg">
+        <div class="tile-wrap w-quick" style="left:40px; top:322px; width:260px; height:260px; --d:.38s; --dx:-160px; --dy:170px; --dr:6deg">
           <a class="tile pkg" id="tile-quick" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Quick%20Fix%20%2F%20Audit" aria-label="Quick Fix / Audit — from $550. Book a Strategy Call.">
             <div class="face">
               <img class="tile-img" src="tiles-web/tile-quickfix.webp" alt="Quick Fix / Audit — from $550" width="900" height="900">
@@ -246,7 +226,7 @@ body{
           </a>
         </div>
 
-        <div class="tile-wrap w-op" style="left:382px; top:316px; width:260px; height:260px; --d:.49s; --dx:30px; --dy:220px; --dr:-6deg">
+        <div class="tile-wrap w-op" style="left:376px; top:330px; width:260px; height:260px; --d:.49s; --dx:30px; --dy:220px; --dr:-6deg">
           <a class="tile pkg" id="tile-operational" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Operational%20Upgrade" aria-label="Operational Upgrade — from $2,200. Book a Strategy Call.">
             <div class="face">
               <img class="tile-img" src="tiles-web/tile-operational.webp" alt="Operational Upgrade — from $2,200" width="900" height="900">
@@ -259,7 +239,7 @@ body{
           </a>
         </div>
 
-        <div class="tile-wrap w-can" style="left:718px; top:292px; width:260px; height:260px; --d:.60s; --dx:190px; --dy:150px; --dr:7deg">
+        <div class="tile-wrap w-can" style="left:712px; top:322px; width:260px; height:260px; --d:.60s; --dx:190px; --dy:150px; --dr:7deg">
           <a class="tile pkg" id="tile-canadian" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Canadian%20Business%20System" aria-label="Canadian Business System — from $6,500. Book a Strategy Call.">
             <div class="face">
               <img class="tile-img" src="tiles-web/tile-canadian.webp" alt="Canadian Business System — from $6,500" width="900" height="900">
@@ -272,9 +252,9 @@ body{
           </a>
         </div>
 
-        <div class="cube" style="left:660px; top:64px" aria-hidden="true"></div>
-        <div class="cube" style="left:1052px; top:330px; width:22px; height:22px" aria-hidden="true"></div>
-        <div class="cube" style="left:8px; top:420px; width:24px; height:24px" aria-hidden="true"></div>
+        <div class="cube" style="left:636px; top:272px; width:24px; height:24px" aria-hidden="true"></div>
+        <div class="cube" style="left:1056px; top:336px; width:22px; height:22px" aria-hidden="true"></div>
+        <div class="cube" style="left:4px; top:452px; width:24px; height:24px" aria-hidden="true"></div>
 
       </div>
     </div>
@@ -283,15 +263,13 @@ body{
 
     <div class="contacts">
       <a class="chip" href="mailto:makar@tmrc.global" aria-label="Email: makar@tmrc.global">
-        <span class="chip-label">makar@tmrc.global</span>
-        <span class="chip-ico"><svg viewBox="0 0 24 24"><path d="M2.5 5.5h19a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-19a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zm9.5 7.35L3.1 7h17.8L12 12.85zM3.5 9.2v8.3h17V9.2l-8.5 5.6-8.5-5.6z"/></svg></span>
+        <img src="assets/chip-email.webp" alt="makar@tmrc.global" width="680" height="317">
       </a>
       <a class="chip" href="https://wa.me/17093773397" target="_blank" rel="noopener" aria-label="WhatsApp: +1 709 377 3397">
-        <span class="chip-label">+1 709 377 3397</span>
-        <span class="chip-ico"><svg viewBox="0 0 24 24"><path d="M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.83 9.83 0 0 1 6.99 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.88-9.89 9.88m8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.47-8.41M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.48 1.08 2.91 1.23 3.11.15.2 2.12 3.24 5.14 4.54.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.76-.72 2.25-1.47.49-.75.49-1.39.34-1.52-.15-.13-.55-.2-.85-.35"/></svg></span>
+        <img src="assets/chip-whatsapp.webp" alt="+1 709 377 3397" width="680" height="227">
       </a>
-      <a class="chip" href="https://www.facebook.com/profile.php?id=61597061044310" target="_blank" rel="noopener" aria-label="Facebook: Spatynex Inc.">
-        <span class="chip-label">facebook.com/profile.php?id=61597061044310</span>
+      <a class="chip chip-dom" href="https://www.facebook.com/profile.php?id=61597061044310" target="_blank" rel="noopener" aria-label="Facebook: Spatynex Inc.">
+        <span class="chip-label">Spatynex Inc.</span>
         <span class="chip-ico"><svg viewBox="0 0 24 24"><path d="M13.5 21.5v-7h2.45l.4-3.05H13.5V9.5c0-.88.25-1.48 1.53-1.48h1.6V5.3c-.28-.04-1.23-.12-2.33-.12-2.3 0-3.88 1.4-3.88 3.98v2.29H8v3.05h2.42v7h3.08z"/></svg></span>
       </a>
     </div>
