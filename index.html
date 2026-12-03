@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Spatynex site-v10 — full render-grade pass: EVERY visible element is a render in the owner's mockup style (makar-visual-1): circuit background plate, glass header slab with neon lettering printed in the glass, glass contact chips, tile2 package renders. Approved v9 mechanics unchanged: one screen, no scroll, fly-together + blink light-up, hover/tap fly-out with in-tile info, touch two-tap, reduced-motion path. Facebook chip: label is DOM glass, icon is a render (assets/chip-facebook.webp). -->
+<!-- Spatynex site-v11 — ENGINE-PROOF mechanics rework of v10 (same renders, content, links, one-screen layout). WHY: in Safari/WebKit the v10 CSS-3D broke — the .tile::before slab (translateZ) painted as solid orange wedges at wrong angles, and preserve-3d painting clipped the fly-out info panels behind neighbouring tiles. V11 removes ALL 3D: no preserve-3d, no rotateX/rotateZ, no translateZ, no slab pseudo-elements. The isometric look comes from the rendered images + background plate; tiles lie flat (2D), glow via box-shadow/drop-shadow. Fly-out = translateY(-8px) scale(1.13) with raised z-index, info panel fades in inside the tile, always fully above neighbours. Load = gentle fade + rise (translateY 14px -> 0, staggered) + header neon flicker (opacity/filter only). -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -33,28 +33,21 @@ body{
 /* ---------- stage: fixed design canvas, JS-scaled to fit any screen ---------- */
 .viewport{position:fixed; inset:0; z-index:1; display:flex; align-items:center; justify-content:center}
 .stage{position:relative; width:var(--dw); height:var(--dh); flex:none; transform-origin:center center}
-/* ---------- 3D scene ---------- */
-.scene{position:absolute; left:0; top:0; width:100%; height:690px; perspective:1500px; perspective-origin:50% 42%}
-.plane{position:absolute; left:50%; top:50%; width:1120px; height:600px; margin:-344px 0 0 -560px;
-  transform-style:preserve-3d; transform:rotateX(50deg) rotateZ(-32deg)}
-.tile-wrap{position:absolute; transform-style:preserve-3d}
+/* ---------- flat board: tiles lie in plain 2D, isometric look is IN the renders ---------- */
+.board{position:absolute; inset:0}
+.tile-wrap{position:absolute}
 .tile{
-  position:absolute; left:0; top:0; width:100%; height:100%; display:block; text-decoration:none; color:inherit; cursor:pointer;
-  border-radius:16px; transform-style:preserve-3d;
-  transition:transform .6s cubic-bezier(.25,.9,.3,1.15);
+  position:absolute; left:0; top:0; width:100%; height:100%; display:block; text-decoration:none; color:inherit;
+  border-radius:16px;
 }
-.tile::before{ /* the glowing slab under the glass face */
-  content:""; position:absolute; inset:0; border-radius:16px; transform:translateZ(-15px);
-  background:linear-gradient(160deg, rgba(255,154,46,.95), rgba(179,71,0,.92) 70%, rgba(120,44,0,.95));
-  box-shadow:0 0 30px rgba(255,121,0,.36);
-}
+a.tile{cursor:pointer}
 .face{
   position:absolute; inset:0; border-radius:16px; overflow:hidden; padding:18px 20px;
   background:linear-gradient(155deg, rgba(255,166,66,.17), rgba(32,18,7,.93) 46%, rgba(13,7,3,.97));
   border:1px solid rgba(255,176,84,.55);
   box-shadow:inset 0 0 34px rgba(255,121,0,.15), inset 0 -20px 32px rgba(255,121,0,.20), inset 0 1px 0 rgba(255,220,170,.35), 0 26px 48px rgba(0,0,0,.55);
 }
-.face::after{ /* bright amber base line */
+.face::after{ /* bright amber base line — flat 2D gradient, no transform */
   content:""; position:absolute; left:6%; right:6%; bottom:0; height:3px; border-radius:3px; z-index:3;
   background:linear-gradient(90deg, transparent, var(--amber2) 25%, var(--amber) 75%, transparent);
   box-shadow:0 0 10px rgba(255,150,40,.55);
@@ -62,15 +55,20 @@ body{
 /* ---------- rendered faces: package tiles + header slab ---------- */
 .pkg .face, .hdr .face{padding:0; background:#0d0805}
 .tile-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:16px; display:block}
-/* fly-out: tile leaves the plane, faces the visitor. It NEVER grows beyond its own
-   box — the info is an overlay inside the tile, so it cannot overlap the tagline
-   band or the contact chips (the v7/Lovable defect). */
-.tile:hover, .tile:focus-visible, .tile.fly{
-  transform:rotateZ(32deg) rotateX(-50deg) translateZ(84px) translateY(46px) scale(1.03);
+/* ---------- fly-out: pure 2D. The tile rises and grows toward the visitor and is
+   painted fully above every neighbour (z-index works — there is no preserve-3d).
+   The info panel is an overlay inside the tile, so it can never be clipped by
+   another tile, the tagline band or the contact chips. ---------- */
+.tile.pkg{transition:transform .45s cubic-bezier(.25,.9,.3,1.12)}
+.tile.pkg:hover, .tile.pkg:focus-visible, .tile.pkg.fly{
+  transform:translateY(-8px) scale(1.13); z-index:30;
 }
-.tile:focus-visible{outline:2px solid var(--amber2); outline-offset:4px}
-.tile:hover .face, .tile:focus-visible .face, .tile.fly .face{filter:brightness(1.08) saturate(1.04)}
-.tile-wrap:has(.tile:hover), .tile-wrap:has(.tile.fly){z-index:9}
+.tile-wrap:has(.tile.pkg:hover), .tile-wrap:has(.tile.pkg:focus-visible), .tile-wrap:has(.tile.pkg.fly){z-index:30}
+.tile.pkg:focus-visible{outline:2px solid var(--amber2); outline-offset:4px}
+.tile.pkg:hover .face, .tile.pkg:focus-visible .face, .tile.pkg.fly .face{
+  filter:brightness(1.08) saturate(1.04);
+  box-shadow:inset 0 0 34px rgba(255,121,0,.15), inset 0 -20px 32px rgba(255,121,0,.20), inset 0 1px 0 rgba(255,220,170,.35), 0 30px 54px rgba(0,0,0,.6), 0 0 46px rgba(255,121,0,.38);
+}
 /* ---------- info overlay inside the tile ---------- */
 .info{
   position:absolute; left:0; right:0; bottom:0; z-index:2; padding:16px 16px 14px;
@@ -90,17 +88,17 @@ body{
 .tagline-txt{font-size:17px; font-weight:800; letter-spacing:.11em; text-align:center; white-space:nowrap;
   background:linear-gradient(92deg,#FFE1B0, var(--amber2) 48%, var(--amber)); -webkit-background-clip:text; background-clip:text; color:transparent;
   filter:drop-shadow(0 0 10px rgba(255,140,30,.45))}
-/* ---------- decorative mini cubes ---------- */
-.cube{position:absolute; width:30px; height:30px; border-radius:7px; transform:translateZ(26px);
+/* ---------- decorative mini cubes (flat 2D squares) ---------- */
+.cube{position:absolute; border-radius:7px;
   background:linear-gradient(150deg, rgba(60,34,12,.9), rgba(14,8,4,.95)); border:1px solid rgba(255,176,84,.35);
-  box-shadow:inset 0 0 12px rgba(255,121,0,.18)}
+  box-shadow:inset 0 0 12px rgba(255,121,0,.18), 0 10px 20px rgba(0,0,0,.45)}
 /* ---------- contacts (flat, screen space): render chips ---------- */
 .hint{position:absolute; left:36px; bottom:86px; font-size:12.5px; letter-spacing:.05em; color:rgba(201,178,148,.85); transition:opacity .3s ease}
 .stage:has(.tile.pkg:hover) .hint, .stage:has(.tile.pkg.fly) .hint{opacity:0}
 .hint b{color:var(--amber2); font-weight:700}
 .contacts{position:absolute; right:36px; bottom:74px; display:flex; flex-direction:column; gap:12px; align-items:flex-end}
 .chip{display:block; text-decoration:none; color:var(--paper); line-height:0}
-.chip img{height:100px; width:auto; display:block; border-radius:16px;
+.chip img{height:92px; width:auto; display:block; border-radius:16px;
   box-shadow:0 14px 30px rgba(0,0,0,.5)}
 .chip:hover img{filter:brightness(1.18)}
 /* Facebook chip: DOM label + render icon */
@@ -117,12 +115,13 @@ body{
   background:linear-gradient(155deg, rgba(255,166,66,.10), rgba(16,9,4,.95));
   border:1px solid rgba(255,176,84,.38); box-shadow:inset 0 0 18px rgba(255,121,0,.10)}
 .footerbar b{color:var(--amber2); font-weight:800; margin:0 .35em}
-/* ---------- intro: assemble + light-up (skipped for reduced motion) ---------- */
+/* ---------- intro: gentle fade + rise, staggered; header neon flicker.
+   Opacity/filter/translateY only — no flight paths, no rotation. ---------- */
 @media (prefers-reduced-motion: no-preference){
-  .tile-wrap{animation:assemble .85s cubic-bezier(.22,.9,.3,1) backwards; animation-delay:var(--d,0s)}
-  @keyframes assemble{
-    from{transform:translate3d(var(--dx,0), var(--dy,0), 230px) rotate(var(--dr,0deg)); opacity:0}
-    to{transform:translate3d(0,0,0) rotate(0deg); opacity:1}
+  .tile-wrap{animation:rise .7s cubic-bezier(.22,.9,.3,1) backwards; animation-delay:var(--d,0s)}
+  @keyframes rise{
+    from{opacity:0; transform:translateY(14px)}
+    to{opacity:1; transform:translateY(0)}
   }
   .face{animation:lightup .95s ease backwards; animation-delay:calc(var(--d,0s) + .9s)}
   @keyframes lightup{
@@ -133,8 +132,6 @@ body{
     61%{filter:brightness(.78)}
     100%{filter:brightness(1)}
   }
-  .tile::before{animation:slabglow .95s ease backwards; animation-delay:calc(var(--d,0s) + .9s)}
-  @keyframes slabglow{0%{opacity:.2} 16%{opacity:1} 30%{opacity:.35} 47%{opacity:1} 61%{opacity:.6} 100%{opacity:1}}
   .hdr .tile-img{animation:neon 1.5s linear backwards; animation-delay:1.05s}
   @keyframes neon{
     0%{opacity:.25; filter:brightness(.6)}
@@ -146,25 +143,23 @@ body{
     100%{opacity:1}
   }
   .cube{animation:cubefloat 5.5s ease-in-out infinite alternate}
-  @keyframes cubefloat{from{margin-top:0} to{margin-top:-9px}}
+  @keyframes cubefloat{from{transform:translateY(0)} to{transform:translateY(-9px)}}
 }
 .noanim *, .noanim *::before, .noanim *::after{animation:none !important; transition:none !important}
 /* ---------- portrait / small screens: 2x2 grid of square tiles ---------- */
 @media (max-width:760px){
   :root{--dw:520px; --dh:980px}
-  .scene{height:706px; perspective:2000px}
-  .plane{width:470px; height:780px; margin:-390px 0 0 -235px; transform:rotateX(40deg) rotateZ(0deg)}
-  .tile:hover, .tile:focus-visible, .tile.fly{transform:rotateZ(0deg) rotateX(-40deg) translateZ(88px) translateY(44px) scale(1.04)}
+  .tile.pkg:hover, .tile.pkg:focus-visible, .tile.pkg.fly{transform:translateY(-6px) scale(1.10)}
   .tagline-txt{font-size:13px; letter-spacing:.09em}
   .info{padding:28px 11px 9px} .info p{font-size:11px; line-height:1.38}
   .meta{font-size:9px; margin-top:5px} .cta{font-size:11px; margin-top:4px}
   .face{padding:13px 15px} .pkg .face, .hdr .face{padding:0}
-  .w-header{left:60px !important; top:4px !important; width:350px !important; height:143px !important}
-  .w-tagline{left:60px !important; top:155px !important; width:350px !important; height:42px !important}
-  .w-quick{left:26px !important; top:212px !important; width:215px !important; height:215px !important}
-  .w-op{left:258px !important; top:212px !important; width:215px !important; height:215px !important}
-  .w-can{left:26px !important; top:444px !important; width:215px !important; height:215px !important}
-  .w-ent{left:258px !important; top:444px !important; width:215px !important; height:215px !important}
+  .w-header{left:85px !important; top:16px !important; width:350px !important; height:143px !important}
+  .w-tagline{left:85px !important; top:172px !important; width:350px !important; height:42px !important}
+  .w-quick{left:26px !important; top:238px !important; width:215px !important; height:215px !important}
+  .w-op{left:279px !important; top:238px !important; width:215px !important; height:215px !important}
+  .w-can{left:26px !important; top:470px !important; width:215px !important; height:215px !important}
+  .w-ent{left:279px !important; top:470px !important; width:215px !important; height:215px !important}
   .cube{display:none}
   .hint{display:none}
   .contacts{left:20px; right:20px; bottom:74px; align-items:center}
@@ -179,10 +174,9 @@ body{
 
 <div class="viewport">
   <div class="stage" id="stage">
-    <div class="scene">
-      <div class="plane">
+    <div class="board">
 
-        <div class="tile-wrap w-header" style="left:16px; top:0px; width:600px; height:246px; --d:.05s; --dx:-190px; --dy:-130px; --dr:-7deg">
+        <div class="tile-wrap w-header" style="left:60px; top:24px; width:600px; height:246px; --d:.05s">
           <div class="tile hdr" role="img" aria-label="Spatynex Inc. — Digital Architecture for Business. St. John's, Newfoundland and Labrador, Canada.">
             <div class="face">
               <img class="tile-img" src="assets/header.webp" alt="" width="1280" height="524">
@@ -191,13 +185,13 @@ body{
           </div>
         </div>
 
-        <div class="tile-wrap tagline w-tagline" style="left:72px; top:270px; width:568px; height:44px; --d:.16s; --dx:-240px; --dy:40px; --dr:5deg">
+        <div class="tile-wrap tagline w-tagline" style="left:116px; top:284px; width:568px; height:44px; --d:.16s">
           <div class="tile">
             <div class="face"><div class="tagline-txt">DIGITAL ARCHITECTURE. BUILT FOR BUSINESS.</div></div>
           </div>
         </div>
 
-        <div class="tile-wrap w-ent" style="left:688px; top:0px; width:260px; height:260px; --d:.27s; --dx:210px; --dy:-120px; --dr:8deg">
+        <div class="tile-wrap w-ent" style="left:690px; top:24px; width:260px; height:260px; --d:.27s">
           <a class="tile pkg" id="tile-enterprise" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Enterprise%20%2F%20Turnkey" aria-label="Enterprise / Turnkey — Discovery $1,440. Book a Strategy Call.">
             <div class="face">
               <img class="tile-img" src="tiles-web/tile-enterprise.webp" alt="Enterprise / Turnkey — Discovery $1,440" width="900" height="900">
@@ -210,7 +204,7 @@ body{
           </a>
         </div>
 
-        <div class="tile-wrap w-quick" style="left:40px; top:322px; width:260px; height:260px; --d:.38s; --dx:-160px; --dy:170px; --dr:6deg">
+        <div class="tile-wrap w-quick" style="left:80px; top:352px; width:260px; height:260px; --d:.38s">
           <a class="tile pkg" id="tile-quick" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Quick%20Fix%20%2F%20Audit" aria-label="Quick Fix / Audit — from $550. Book a Strategy Call.">
             <div class="face">
               <img class="tile-img" src="tiles-web/tile-quickfix.webp" alt="Quick Fix / Audit — from $550" width="900" height="900">
@@ -223,7 +217,7 @@ body{
           </a>
         </div>
 
-        <div class="tile-wrap w-op" style="left:376px; top:330px; width:260px; height:260px; --d:.49s; --dx:30px; --dy:220px; --dr:-6deg">
+        <div class="tile-wrap w-op" style="left:400px; top:360px; width:260px; height:260px; --d:.49s">
           <a class="tile pkg" id="tile-operational" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Operational%20Upgrade" aria-label="Operational Upgrade — from $2,200. Book a Strategy Call.">
             <div class="face">
               <img class="tile-img" src="tiles-web/tile-operational.webp" alt="Operational Upgrade — from $2,200" width="900" height="900">
@@ -236,7 +230,7 @@ body{
           </a>
         </div>
 
-        <div class="tile-wrap w-can" style="left:712px; top:322px; width:260px; height:260px; --d:.60s; --dx:190px; --dy:150px; --dr:7deg">
+        <div class="tile-wrap w-can" style="left:700px; top:352px; width:260px; height:260px; --d:.60s">
           <a class="tile pkg" id="tile-canadian" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Canadian%20Business%20System" aria-label="Canadian Business System — from $6,500. Book a Strategy Call.">
             <div class="face">
               <img class="tile-img" src="tiles-web/tile-canadian.webp" alt="Canadian Business System — from $6,500" width="900" height="900">
@@ -249,11 +243,10 @@ body{
           </a>
         </div>
 
-        <div class="cube" style="left:636px; top:272px; width:24px; height:24px" aria-hidden="true"></div>
-        <div class="cube" style="left:1056px; top:336px; width:22px; height:22px" aria-hidden="true"></div>
-        <div class="cube" style="left:4px; top:452px; width:24px; height:24px" aria-hidden="true"></div>
+        <div class="cube" style="left:700px; top:296px; width:24px; height:24px" aria-hidden="true"></div>
+        <div class="cube" style="left:1090px; top:330px; width:22px; height:22px" aria-hidden="true"></div>
+        <div class="cube" style="left:30px; top:470px; width:24px; height:24px" aria-hidden="true"></div>
 
-      </div>
     </div>
 
     <div class="hint" aria-hidden="true"><b>Hover or tap a tile</b> &mdash; it flies to you. Click to book.</div>
