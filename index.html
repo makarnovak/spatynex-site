@@ -1,428 +1,385 @@
 <!DOCTYPE html>
-<!-- Spatynex site-v12 — v10 scene restored (owner: the tilted isometric scene was approved), with ONLY its two Safari bugs fixed surgically. BUG 1 (orange wedges): v10's .tile::before slab pseudo-element (translateZ inside the preserve-3d plane) painted as a solid orange wedge in WebKit — the pseudo-element and its slabglow animation are DELETED; the under-tile glow is now a flat filter: drop-shadow on .tile. BUG 2 (clipped fly-out panels): preserve-3d painting order ignores z-index, so neighbours painted over a flown tile's info panel — the fly-out is now an OVERLAY CLONE outside the 3D plane: on hover/focus/first-tap, JS clones the tile into a fixed layer on <body>, positioned over the tile's rect, and animates it (2D transforms only) to scale 1.28, shifted slightly toward the viewport centre, fully straight, facing the viewer. Everything else — assets, texts, links, positions, fly-together load, neon flicker, tagline fix, chips, footer — is v10 unchanged. -->
+<!-- Spatynex site-v13 — a PROPER WEBSITE again (owner's word 2026-12-03 18:04 NST): the structure and real texts of the live v4 site (imaginative-kringle-ea8a58.netlify.app), restyled to the NEW amber-glass standard of his mockups (black velvet, amber glass, neon glow), with the CURRENT package canon from v12 (descriptions + prices). The v7–v12 tile scene is closed. Plain HTML/CSS only: normal scrolling page, standard layout, NO 3D transforms, NO fly-outs — renders identically in Safari and Chrome by construction. -->
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Spatynex Inc. — Digital Architecture for Business</title>
-<meta name="description" content="Spatynex Inc. — Digital Architecture for Business. St. John's, Newfoundland and Labrador, Canada. Quick Fix / Audit from $550, Operational Upgrade from $2,200, Canadian Business System from $6,500, Enterprise / Turnkey Discovery $1,440.">
-<meta name="theme-color" content="#050403">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a0603'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='11' fill='none' stroke='%23FF7900' stroke-width='3'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='800' fill='%23FFB03A' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spatynex Inc. — Canadian Digital &amp; AI Architecture</title>
+<meta name="description" content="Simple digital systems for small businesses: requests, bookings and records in order. Spatynex Inc., St. John's, Newfoundland, Canada.">
 <style>
-:root{
-  --amber:#FF7900; --amber2:#FFB03A; --amber-hi:#FFCE8A; --amber-price:#FFD9A3;
-  --paper:#F3E6D2; --muted:#C9B294; --dw:1280px; --dh:880px;
-}
-*{box-sizing:border-box}
-html,body{height:100%}
-body{
-  margin:0; height:100dvh; overflow:hidden; background:#050403; color:var(--paper);
-  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
-  -webkit-font-smoothing:antialiased;
-}
-/* ---------- backdrop: render-grade circuit plate + vignette ---------- */
-.bg{position:fixed; inset:0; z-index:0; pointer-events:none;
-  background:#050403 url("assets/bg.webp") center center / cover no-repeat;
-}
-.bg::after{content:""; position:absolute; inset:0;
-  background:
-    radial-gradient(1150px 640px at 50% 30%, rgba(0,0,0,.16), rgba(0,0,0,0) 62%),
-    radial-gradient(760px 520px at 88% 76%, rgba(3,2,1,.58), rgba(3,2,1,0) 70%),
-    radial-gradient(closest-side at 50% 46%, rgba(0,0,0,0) 52%, rgba(3,2,1,.52) 100%);
-}
-/* ---------- stage: fixed design canvas, JS-scaled to fit any screen ---------- */
-.viewport{position:fixed; inset:0; z-index:1; display:flex; align-items:center; justify-content:center}
-.stage{position:relative; width:var(--dw); height:var(--dh); flex:none; transform-origin:center center}
-/* ---------- 3D scene ---------- */
-.scene{position:absolute; left:0; top:0; width:100%; height:690px; perspective:1500px; perspective-origin:50% 42%}
-.plane{position:absolute; left:50%; top:50%; width:1120px; height:600px; margin:-344px 0 0 -560px;
-  transform-style:preserve-3d; transform:rotateX(50deg) rotateZ(-32deg)}
-.tile-wrap{position:absolute; transform-style:preserve-3d}
-.tile{
-  position:absolute; left:0; top:0; width:100%; height:100%; display:block; text-decoration:none; color:inherit; cursor:pointer;
-  border-radius:16px; transform-style:preserve-3d;
-  transition:transform .6s cubic-bezier(.25,.9,.3,1.15), opacity .3s ease;
-  /* v12: the under-tile glow is a flat drop-shadow filter. v10's .tile::before
-     slab (translateZ in the 3D plane) is deleted — WebKit painted it as a
-     solid orange wedge. A filter adds no extra 3D element, so there is
-     nothing for Safari to misrender. */
-  filter:drop-shadow(0 0 24px rgba(255,121,0,.30));
-}
-.tile.pkg.dimmed{opacity:.3}
-.face{
-  position:absolute; inset:0; border-radius:16px; overflow:hidden; padding:18px 20px;
-  background:linear-gradient(155deg, rgba(255,166,66,.17), rgba(32,18,7,.93) 46%, rgba(13,7,3,.97));
-  border:1px solid rgba(255,176,84,.55);
-  box-shadow:inset 0 0 34px rgba(255,121,0,.15), inset 0 -20px 32px rgba(255,121,0,.20), inset 0 1px 0 rgba(255,220,170,.35), 0 26px 48px rgba(0,0,0,.55);
-}
-.face::after{ /* bright amber base line */
-  content:""; position:absolute; left:6%; right:6%; bottom:0; height:3px; border-radius:3px; z-index:3;
-  background:linear-gradient(90deg, transparent, var(--amber2) 25%, var(--amber) 75%, transparent);
-  box-shadow:0 0 10px rgba(255,150,40,.55);
-}
-/* ---------- rendered faces: package tiles + header slab ---------- */
-.pkg .face, .hdr .face{padding:0; background:#0d0805}
-.tile-img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:16px; display:block}
-/* fly-out: v12 — package tiles (.pkg) no longer fly inside the plane at all:
-   preserve-3d painting order ignores z-index, so neighbours clipped the flown
-   tile's info panel in every engine and worst in Safari. Package tiles open an
-   OVERLAY CLONE outside the plane instead (see .fly-clone below and the script).
-   The old in-plane counter-rotation remains only for the non-link tiles
-   (header slab, tagline bar), whose look is unchanged from v10. */
-.tile:not(.pkg):hover, .tile:not(.pkg):focus-visible, .tile:not(.pkg).fly{
-  transform:rotateZ(32deg) rotateX(-50deg) translateZ(84px) translateY(46px) scale(1.03);
-}
-.tile:focus-visible{outline:2px solid var(--amber2); outline-offset:4px}
-.tile:hover .face, .tile:focus-visible .face, .tile.fly .face{filter:brightness(1.08) saturate(1.04)}
-.tile-wrap:has(.tile:hover), .tile-wrap:has(.tile.fly){z-index:9}
-/* ---------- info overlay inside the tile ---------- */
-.info{
-  position:absolute; left:0; right:0; bottom:0; z-index:2; padding:16px 16px 14px;
-  background:linear-gradient(180deg, rgba(8,4,2,.42) 0%, rgba(8,4,2,.88) 26%, rgba(8,4,2,.95) 100%);
-  border-radius:0 0 16px 16px;
-  opacity:0; visibility:hidden; transform:translateY(10px);
-  transition:opacity .35s ease .1s, transform .35s ease .1s, visibility 0s linear .45s;
-}
-.tile:hover .info, .tile:focus-visible .info, .tile.fly .info{opacity:1; visibility:visible; transform:translateY(0);
-  transition:opacity .35s ease .12s, transform .35s ease .12s, visibility 0s}
-.info p{margin:0; font-size:13.5px; line-height:1.45; color:#EADCC4; text-shadow:0 1px 4px rgba(0,0,0,.8)}
-.meta{margin-top:8px; font-size:11.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--amber2)}
-.cta{margin-top:7px; font-size:13.5px; font-weight:700; color:var(--amber-hi)}
-.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
-/* ---------- v12 fly-out: overlay clone OUTSIDE the 3D plane ---------- */
-.tile.pkg.dimmed .info{opacity:0 !important; visibility:hidden !important; transition:none !important}
-#flylayer{position:fixed; inset:0; z-index:50; pointer-events:none}
-.fly-clone{
-  position:fixed !important; z-index:60; margin:0; pointer-events:auto; cursor:pointer;
-  transform-style:flat; transform-origin:center center;
-  transition:transform .45s cubic-bezier(.25,.9,.3,1.08), opacity .3s ease;
-}
-.fly-clone .face{animation:none !important}
-.fly-clone .info{opacity:1 !important; visibility:visible !important; transform:none !important; transition:none !important}
-/* ---------- tagline bar ---------- */
-.tagline .face{display:flex; align-items:center; justify-content:center; padding:0 16px}
-.tagline-txt{font-size:17px; font-weight:800; letter-spacing:.11em; text-align:center; white-space:nowrap;
-  background:linear-gradient(92deg,#FFE1B0, var(--amber2) 48%, var(--amber)); -webkit-background-clip:text; background-clip:text; color:transparent;
-  filter:drop-shadow(0 0 10px rgba(255,140,30,.45))}
-/* ---------- decorative mini cubes ---------- */
-.cube{position:absolute; width:30px; height:30px; border-radius:7px; transform:translateZ(26px);
-  background:linear-gradient(150deg, rgba(60,34,12,.9), rgba(14,8,4,.95)); border:1px solid rgba(255,176,84,.35);
-  box-shadow:inset 0 0 12px rgba(255,121,0,.18)}
-/* ---------- contacts (flat, screen space): render chips ---------- */
-.hint{position:absolute; left:36px; bottom:86px; font-size:12.5px; letter-spacing:.05em; color:rgba(201,178,148,.85); transition:opacity .3s ease}
-.stage:has(.tile.pkg:hover) .hint, .stage:has(.tile.pkg.fly) .hint, .stage:has(.tile.pkg.dimmed) .hint{opacity:0}
-.hint b{color:var(--amber2); font-weight:700}
-.contacts{position:absolute; right:36px; bottom:74px; display:flex; flex-direction:column; gap:12px; align-items:flex-end}
-.chip{display:block; text-decoration:none; color:var(--paper); line-height:0}
-.chip img{height:100px; width:auto; display:block; border-radius:16px;
-  box-shadow:0 14px 30px rgba(0,0,0,.5)}
-.chip:hover img{filter:brightness(1.18)}
-/* Facebook chip: DOM label + render icon */
-.chip-dom{display:flex; align-items:stretch; gap:10px; line-height:normal}
-.chip-label{display:flex; align-items:center; padding:10px 18px; border-radius:14px; font-size:16.5px; letter-spacing:.02em;
-  background:linear-gradient(155deg, rgba(255,166,66,.13), rgba(20,11,5,.94));
-  border:1px solid rgba(255,176,84,.42); box-shadow:inset 0 0 16px rgba(255,121,0,.12)}
-.chip img.chip-ico-img{width:52px; height:52px; border-radius:14px; box-shadow:none}
-.chip-dom:hover .chip-label, .chip-dom:hover .chip-ico-img{filter:brightness(1.25)}
-/* ---------- footer bar ---------- */
-.footerbar{position:absolute; left:36px; right:36px; bottom:20px; min-height:44px; display:flex; align-items:center; justify-content:center;
-  padding:8px 18px; border-radius:10px; text-align:center;
-  font-size:13px; letter-spacing:.13em; color:#DCC7A4;
-  background:linear-gradient(155deg, rgba(255,166,66,.10), rgba(16,9,4,.95));
-  border:1px solid rgba(255,176,84,.38); box-shadow:inset 0 0 18px rgba(255,121,0,.10)}
-.footerbar b{color:var(--amber2); font-weight:800; margin:0 .35em}
-/* ---------- intro: assemble + light-up (skipped for reduced motion) ---------- */
-@media (prefers-reduced-motion: no-preference){
-  .tile-wrap{animation:assemble .85s cubic-bezier(.22,.9,.3,1) backwards; animation-delay:var(--d,0s)}
-  @keyframes assemble{
-    from{transform:translate3d(var(--dx,0), var(--dy,0), 230px) rotate(var(--dr,0deg)); opacity:0}
-    to{transform:translate3d(0,0,0) rotate(0deg); opacity:1}
+  :root{
+    --bg:#060505; --bg2:#0a0806;
+    --amber:#FF7900; --amber2:#FFB03A;
+    --ink:#f5efe8; --muted:#b8ab9c; --faint:#8a7d6e;
+    --glass:rgba(255,170,80,.05); --glass2:rgba(255,170,80,.09);
+    --line:rgba(255,160,60,.22); --line2:rgba(255,160,60,.45);
+    --radius:20px;
   }
-  .face{animation:lightup .95s ease backwards; animation-delay:calc(var(--d,0s) + .9s)}
-  @keyframes lightup{
-    0%{filter:brightness(.42) saturate(.65)}
-    16%{filter:brightness(1.28)}
-    30%{filter:brightness(.55)}
-    47%{filter:brightness(1.32)}
-    61%{filter:brightness(.78)}
-    100%{filter:brightness(1)}
-  }
-  .hdr .tile-img{animation:neon 1.5s linear backwards; animation-delay:1.05s}
-  @keyframes neon{
-    0%{opacity:.25; filter:brightness(.6)}
-    8%{opacity:1; filter:brightness(1.12)}
-    14%{opacity:.4; filter:brightness(.7)}
-    22%{opacity:1; filter:brightness(1.15)}
-    30%{opacity:.6}
-    42%{opacity:1; filter:brightness(1)}
-    100%{opacity:1}
-  }
-  .cube{animation:cubefloat 5.5s ease-in-out infinite alternate}
-  @keyframes cubefloat{from{margin-top:0} to{margin-top:-9px}}
-}
-.noanim *, .noanim *::before, .noanim *::after{animation:none !important; transition:none !important}
-/* ---------- portrait / small screens: 2x2 grid of square tiles ---------- */
-@media (max-width:760px){
-  :root{--dw:520px; --dh:980px}
-  .scene{height:706px; perspective:2000px}
-  .plane{width:470px; height:780px; margin:-390px 0 0 -235px; transform:rotateX(40deg) rotateZ(0deg)}
-  .tile:not(.pkg):hover, .tile:not(.pkg):focus-visible, .tile:not(.pkg).fly{transform:rotateZ(0deg) rotateX(-40deg) translateZ(88px) translateY(44px) scale(1.04)}
-  .tagline-txt{font-size:13px; letter-spacing:.09em}
-  .info{padding:28px 11px 9px} .info p{font-size:11px; line-height:1.38}
-  .meta{font-size:9px; margin-top:5px} .cta{font-size:11px; margin-top:4px}
-  .face{padding:13px 15px} .pkg .face, .hdr .face{padding:0}
-  .w-header{left:60px !important; top:4px !important; width:350px !important; height:143px !important}
-  .w-tagline{left:60px !important; top:155px !important; width:350px !important; height:42px !important}
-  .w-quick{left:26px !important; top:212px !important; width:215px !important; height:215px !important}
-  .w-op{left:258px !important; top:212px !important; width:215px !important; height:215px !important}
-  .w-can{left:26px !important; top:444px !important; width:215px !important; height:215px !important}
-  .w-ent{left:258px !important; top:444px !important; width:215px !important; height:215px !important}
-  .cube{display:none}
-  .hint{display:none}
-  .contacts{left:20px; right:20px; bottom:74px; align-items:center}
-  .chip img{height:62px}
-  .chip-dom{height:62px} .chip-label{font-size:13.5px; padding:9px 14px} .chip img.chip-ico-img{width:44px; height:44px}
-  .footerbar{left:20px; right:20px; bottom:16px; font-size:9.5px; letter-spacing:.05em; line-height:1.55}
-}
+  *{margin:0; padding:0; box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px}
+  .amber-grad{background:linear-gradient(92deg,var(--amber),var(--amber2));
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+
+  /* ---------- top bar ---------- */
+  header{position:sticky; top:0; z-index:50;
+    background:rgba(6,5,5,.82); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line)}
+  .bar{display:flex; align-items:center; gap:18px; height:72px}
+  .brand{display:flex; align-items:center; gap:14px; text-decoration:none; margin-right:auto}
+  .mark{width:42px; height:42px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+    font-size:24px; font-weight:800; color:#1a0e02;
+    background:linear-gradient(135deg,var(--amber),var(--amber2));
+    box-shadow:0 0 22px rgba(255,121,0,.45)}
+  .brand-name{font-weight:800; letter-spacing:.04em; font-size:17px; line-height:1.15}
+  .brand-sub{font-size:10.5px; letter-spacing:.24em; color:var(--muted); text-transform:uppercase}
+  nav{display:flex; align-items:center; gap:30px}
+  nav a.nl{color:var(--muted); text-decoration:none; font-size:15px; font-weight:600}
+  nav a.nl:hover{color:var(--amber2)}
+  .btn{display:inline-block; text-decoration:none; font-weight:700; font-size:15px;
+    padding:12px 24px; border-radius:12px; color:#1a0e02;
+    background:linear-gradient(135deg,var(--amber),var(--amber2));
+    box-shadow:0 6px 24px rgba(255,121,0,.35)}
+  .btn:hover{box-shadow:0 8px 32px rgba(255,121,0,.55)}
+  .btn.ghost{background:transparent; color:var(--amber2); border:1px solid var(--line2); box-shadow:none}
+  .btn.ghost:hover{border-color:var(--amber); color:#ffd9a3}
+  @media (max-width:760px){ nav a.nl{display:none} .bar{height:64px} }
+
+  /* ---------- hero ---------- */
+  .hero{position:relative; overflow:hidden; text-align:center;
+    padding:84px 0 76px;
+    background:
+      radial-gradient(900px 480px at 50% -80px, rgba(255,121,0,.20), rgba(255,121,0,0) 65%),
+      linear-gradient(180deg,#0a0705, var(--bg))}
+  .hero .bgimg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.16}
+  .hero .veil{position:absolute; inset:0; background:linear-gradient(180deg,rgba(6,5,5,.25),rgba(6,5,5,.88) 78%, var(--bg))}
+  .hero .wrap{position:relative}
+  .kicker{font-size:12.5px; letter-spacing:.3em; text-transform:uppercase; color:var(--amber2); font-weight:700}
+  .slab{margin:34px auto 8px; max-width:880px}
+  .slab img{width:100%; height:auto; display:block; border-radius:18px;
+    box-shadow:0 24px 70px rgba(0,0,0,.6), 0 0 60px rgba(255,121,0,.22)}
+  .hero .sub{font-size:clamp(22px,3.4vw,32px); font-weight:700; letter-spacing:.01em; margin-top:26px}
+  .hero .loc{color:var(--muted); letter-spacing:.14em; text-transform:uppercase; font-size:13px; margin-top:8px}
+  .hero .intro{max-width:720px; margin:26px auto 0; font-size:18.5px; color:#e8ded2}
+  .hero .cta{margin-top:36px; display:flex; gap:16px; justify-content:center; flex-wrap:wrap}
+  .hero .cta .btn{padding:15px 32px; font-size:16px; border-radius:14px}
+
+  /* ---------- sections ---------- */
+  section{padding:92px 0}
+  .sec-head{max-width:760px}
+  .sec-tag{font-size:13px; letter-spacing:.26em; text-transform:uppercase; color:var(--amber2); font-weight:700}
+  .sec-tag b{color:var(--faint); font-weight:700; margin-right:10px}
+  h2{font-size:clamp(30px,4.4vw,44px); line-height:1.16; font-weight:800; letter-spacing:-.01em; margin-top:14px}
+  .sec-lede{color:var(--muted); font-size:18px; margin-top:16px}
+
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:48px}
+  @media (max-width:900px){ .grid3{grid-template-columns:1fr} }
+  .card{background:var(--glass); border:1px solid var(--line); border-radius:var(--radius);
+    padding:30px 28px; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease}
+  .card:hover{transform:translateY(-4px); border-color:var(--line2);
+    box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 34px rgba(255,121,0,.14)}
+  .card .num{font-size:13px; letter-spacing:.2em; color:var(--amber); font-weight:800}
+  .card h3{font-size:21px; font-weight:750; margin:12px 0 10px}
+  .card p{color:var(--muted); font-size:16px}
+
+  /* ---------- packages ---------- */
+  #packages{background:linear-gradient(180deg, var(--bg) 0%, #0a0705 18%, #0a0705 82%, var(--bg) 100%)}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:52px}
+  @media (max-width:900px){ .grid2{grid-template-columns:1fr} }
+  .pkg{background:var(--glass); border:1px solid var(--line); border-radius:24px; overflow:hidden;
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    display:flex; flex-direction:column}
+  .pkg:hover{transform:translateY(-4px); border-color:var(--line2);
+    box-shadow:0 22px 54px rgba(0,0,0,.55), 0 0 40px rgba(255,121,0,.16)}
+  .pkg .vis{position:relative; background:#0d0a07}
+  .pkg .vis img{width:100%; height:auto; display:block}
+  .pkg .pop{position:absolute; top:16px; left:16px; font-size:12px; font-weight:800; letter-spacing:.14em;
+    text-transform:uppercase; color:#1a0e02; padding:7px 13px; border-radius:999px;
+    background:linear-gradient(135deg,var(--amber),var(--amber2)); box-shadow:0 6px 20px rgba(255,121,0,.5)}
+  .pkg .body{padding:28px 30px 30px; display:flex; flex-direction:column; flex:1}
+  .pkg .aud{font-size:12.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--amber2); font-weight:700}
+  .pkg h3{font-size:25px; font-weight:800; margin:10px 0 10px}
+  .pkg .desc{color:var(--muted); font-size:16.5px}
+  .pkg .meta{margin-top:16px; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:#e8c491; font-weight:700}
+  .pkg .foot{margin-top:auto; padding-top:24px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap}
+  .pkg .price{font-size:15px; color:var(--faint)}
+  .pkg .price b{display:block; font-size:27px; color:var(--ink); letter-spacing:-.01em}
+  .pkg .price b .per{font-size:15px; color:var(--muted); font-weight:600}
+  .note{color:var(--faint); font-size:14.5px; margin-top:26px}
+  .pick{margin-top:44px; border:1px solid var(--line); border-radius:var(--radius); background:var(--glass); padding:10px 28px}
+  .pick a{display:flex; align-items:baseline; gap:16px; text-decoration:none; padding:17px 0; border-bottom:1px solid rgba(255,160,60,.12)}
+  .pick a:last-child{border-bottom:none}
+  .pick .arr{color:var(--amber); font-weight:800}
+  .pick .q{color:var(--muted); font-size:16.5px; flex:1}
+  .pick .a{font-weight:750; font-size:16.5px; color:var(--amber2); white-space:nowrap}
+  @media (max-width:640px){ .pick a{flex-wrap:wrap} .pick .a{white-space:normal} }
+
+  /* ---------- how / why ---------- */
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:48px}
+  @media (max-width:900px){ .steps{grid-template-columns:1fr} }
+  .why-list{margin-top:44px; display:grid; grid-template-columns:1fr 1fr; gap:22px}
+  @media (max-width:900px){ .why-list{grid-template-columns:1fr} }
+  .why{display:flex; gap:16px; background:var(--glass); border:1px solid var(--line); border-radius:var(--radius); padding:26px 26px}
+  .why .tick{flex:none; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#1a0e02; font-weight:900; background:linear-gradient(135deg,var(--amber),var(--amber2))}
+  .why p{color:var(--muted); font-size:16px}
+  .why p b{color:var(--ink)}
+
+  /* ---------- contact / footer ---------- */
+  #contact{background:linear-gradient(180deg, var(--bg), #0b0806)}
+  .contact-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:48px}
+  @media (max-width:900px){ .contact-grid{grid-template-columns:1fr} }
+  .contact-card{display:block; text-decoration:none; background:var(--glass); border:1px solid var(--line);
+    border-radius:var(--radius); padding:28px;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease}
+  .contact-card:hover{transform:translateY(-4px); border-color:var(--line2);
+    box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 34px rgba(255,121,0,.14)}
+  .contact-card .cl{font-size:12.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--amber2); font-weight:700}
+  .contact-card .cv{font-size:19px; font-weight:750; margin-top:10px; word-break:break-all}
+  .contact-card .cs{color:var(--muted); font-size:14.5px; margin-top:6px}
+  footer{border-top:1px solid var(--line); padding:34px 0 40px; text-align:center}
+  footer .tmrc{font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted)}
+  footer .tmrc b{color:var(--amber2)}
+  footer .copy{color:var(--faint); font-size:13.5px; margin-top:10px}
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"></div>
 
-<div class="viewport">
-  <div class="stage" id="stage">
-    <div class="scene">
-      <div class="plane">
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top">
+      <span class="mark">S</span>
+      <span>
+        <span class="brand-name">Spatynex Inc.</span><br>
+        <span class="brand-sub">Canadian Digital &amp; AI Architecture</span>
+      </span>
+    </a>
+    <nav>
+      <a class="nl" href="#fix">What we fix</a>
+      <a class="nl" href="#packages">Packages</a>
+      <a class="nl" href="#how">How it works</a>
+      <a class="btn" href="#contact">Contact us</a>
+    </nav>
+  </div>
+</header>
 
-        <div class="tile-wrap w-header" style="left:16px; top:0px; width:600px; height:246px; --d:.05s; --dx:-190px; --dy:-130px; --dr:-7deg">
-          <div class="tile hdr" role="img" aria-label="Spatynex Inc. — Digital Architecture for Business. St. John's, Newfoundland and Labrador, Canada.">
-            <div class="face">
-              <img class="tile-img" src="assets/header.webp" alt="" width="1280" height="524">
-              <span class="sr-only">SPATYNEX INC. Digital Architecture for Business. St. John&rsquo;s, Newfoundland and Labrador, Canada.</span>
-            </div>
-          </div>
-        </div>
+<main id="top">
 
-        <div class="tile-wrap tagline w-tagline" style="left:72px; top:270px; width:568px; height:44px; --d:.16s; --dx:-240px; --dy:40px; --dr:5deg">
-          <div class="tile">
-            <div class="face"><div class="tagline-txt">DIGITAL ARCHITECTURE. BUILT FOR BUSINESS.</div></div>
-          </div>
-        </div>
-
-        <div class="tile-wrap w-ent" style="left:688px; top:0px; width:260px; height:260px; --d:.27s; --dx:210px; --dy:-120px; --dr:8deg">
-          <a class="tile pkg" id="tile-enterprise" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Enterprise%20%2F%20Turnkey" aria-label="Enterprise / Turnkey — Discovery $1,440. Book a Strategy Call.">
-            <div class="face">
-              <img class="tile-img" src="tiles-web/tile-enterprise.webp" alt="Enterprise / Turnkey — Discovery $1,440" width="900" height="900">
-              <div class="info">
-                <p>Custom architecture, built turnkey: multi-agent AI automation across departments, full standards and operating logic. Every build starts with a paid Discovery &mdash; $1,440, fully credited toward the project.</p>
-                <div class="meta">Discovery first &middot; 6 months VIP support included</div>
-                <div class="cta">Book a Strategy Call &rarr;</div>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <div class="tile-wrap w-quick" style="left:40px; top:322px; width:260px; height:260px; --d:.38s; --dx:-160px; --dy:170px; --dr:6deg">
-          <a class="tile pkg" id="tile-quick" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Quick%20Fix%20%2F%20Audit" aria-label="Quick Fix / Audit — from $550. Book a Strategy Call.">
-            <div class="face">
-              <img class="tile-img" src="tiles-web/tile-quickfix.webp" alt="Quick Fix / Audit — from $550" width="900" height="900">
-              <div class="info">
-                <p>One problem zone, sorted: sales records, stock or spreadsheets put in order &mdash; plus a clean automatic report the owner reads at a glance.</p>
-                <div class="meta">2&ndash;3 days &middot; 14 days of free corrections</div>
-                <div class="cta">Book a Strategy Call &rarr;</div>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <div class="tile-wrap w-op" style="left:376px; top:330px; width:260px; height:260px; --d:.49s; --dx:30px; --dy:220px; --dr:-6deg">
-          <a class="tile pkg" id="tile-operational" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Operational%20Upgrade" aria-label="Operational Upgrade — from $2,200. Book a Strategy Call.">
-            <div class="face">
-              <img class="tile-img" src="tiles-web/tile-operational.webp" alt="Operational Upgrade — from $2,200" width="900" height="900">
-              <div class="info">
-                <p>Online storefront and request intake, client &amp; sales records in order, and a basic AI assistant answering enquiries &mdash; with automatic reports to the owner.</p>
-                <div class="meta">7&ndash;10 business days &middot; then $99/mo support</div>
-                <div class="cta">Book a Strategy Call &rarr;</div>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <div class="tile-wrap w-can" style="left:712px; top:322px; width:260px; height:260px; --d:.60s; --dx:190px; --dy:150px; --dr:7deg">
-          <a class="tile pkg" id="tile-canadian" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Canadian%20Business%20System" aria-label="Canadian Business System — from $6,500. Book a Strategy Call.">
-            <div class="face">
-              <img class="tile-img" src="tiles-web/tile-canadian.webp" alt="Canadian Business System — from $6,500" width="900" height="900">
-              <div class="info">
-                <p>Website &amp; portal, an AI administrator &mdash; automatic replies 24/7, a person in working hours &mdash; staff, sales &amp; finance controls, and analytics.</p>
-                <div class="meta">21&ndash;30 business days &middot; 6 months support included</div>
-                <div class="cta">Book a Strategy Call &rarr;</div>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <div class="cube" style="left:636px; top:272px; width:24px; height:24px" aria-hidden="true"></div>
-        <div class="cube" style="left:1056px; top:336px; width:22px; height:22px" aria-hidden="true"></div>
-        <div class="cube" style="left:4px; top:452px; width:24px; height:24px" aria-hidden="true"></div>
-
+  <!-- ================= HERO ================= -->
+  <div class="hero">
+    <img class="bgimg" src="assets/bg.webp" alt="" width="1600" height="800">
+    <div class="veil"></div>
+    <div class="wrap">
+      <p class="kicker">Spatynex Inc. — Canadian Digital &amp; AI Architecture</p>
+      <div class="slab">
+        <img src="assets/header.webp" alt="Spatynex Inc. — Digital Architecture for Business. St. John's, Newfoundland and Labrador, Canada." width="1280" height="524">
+      </div>
+      <p class="sub">Canadian Digital <span class="amber-grad">&amp; AI Architecture</span></p>
+      <p class="loc">St. John's, Newfoundland, Canada</p>
+      <p class="intro">Simple digital systems for small businesses that still run on notebooks and messenger chats. Your requests, bookings and records — in order, answered on time, and visible at a glance.</p>
+      <div class="cta">
+        <a class="btn" href="#packages">See the packages</a>
+        <a class="btn ghost" href="#contact">Contact us</a>
       </div>
     </div>
-
-    <div class="hint" aria-hidden="true"><b>Hover or tap a tile</b> &mdash; it flies to you. Click to book.</div>
-
-    <div class="contacts">
-      <a class="chip" href="mailto:makar@tmrc.global" aria-label="Email: makar@tmrc.global">
-        <img src="assets/chip-email.webp" alt="makar@tmrc.global" width="680" height="317">
-      </a>
-      <a class="chip" href="https://wa.me/17093773397" target="_blank" rel="noopener" aria-label="WhatsApp: +1 709 377 3397">
-        <img src="assets/chip-whatsapp.webp" alt="+1 709 377 3397" width="680" height="227">
-      </a>
-      <a class="chip chip-dom" href="https://www.facebook.com/profile.php?id=61597061044310" target="_blank" rel="noopener" aria-label="Facebook: Spatynex Inc.">
-        <span class="chip-label">Spatynex Inc.</span>
-        <img class="chip-ico-img" src="assets/chip-facebook.webp" alt="" width="1109" height="1102">
-      </a>
-    </div>
-
-    <div class="footerbar">A <b>TMRC</b> company &mdash; THE MALACHITE REVOLUTION&nbsp;|&nbsp;GLOBAL METASYSTEM CORPORATION</div>
   </div>
-</div>
 
-<script>
-(function(){
-  var stage = document.getElementById('stage');
-  function fit(){
-    var dw = stage.offsetWidth, dh = stage.offsetHeight;
-    if(!dw || !dh) return;
-    var s = Math.min(window.innerWidth / dw, window.innerHeight / dh);
-    stage.style.transform = 'scale(' + s + ')';
-  }
-  window.addEventListener('resize', fit);
-  window.addEventListener('orientationchange', fit);
-  fit();
+  <!-- ================= 01 WHAT WE FIX ================= -->
+  <section id="fix">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-tag"><b>01</b>What we fix</p>
+        <h2>The everyday chaos that quietly costs you money</h2>
+        <p class="sec-lede">Most small businesses don't have a technology problem. They have an order problem — and it shows up in the same three places.</p>
+      </div>
+      <div class="grid3">
+        <div class="card">
+          <p class="num">/ 01</p>
+          <h3>Requests that get lost</h3>
+          <p>Customers write in messengers, call after hours, or get answered too late — and quietly go to a competitor. We make sure every request is captured and answered, automatically around the clock, with a person replying during working hours.</p>
+        </div>
+        <div class="card">
+          <p class="num">/ 02</p>
+          <h3>Bookings &amp; records in disorder</h3>
+          <p>Appointments in a notebook, client details in chat threads, sales in a spreadsheet nobody trusts. We put bookings, clients and sales into one tidy system your whole team uses the same way.</p>
+        </div>
+        <div class="card">
+          <p class="num">/ 03</p>
+          <h3>No clear numbers</h3>
+          <p>At the end of the day you still don't know exactly what sold, what's booked tomorrow, or where things stand. We set up short automatic reports, so the picture is always one glance away.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  /* ---------- v12 fly-out: overlay clone outside the 3D plane ----------
-     The clone lives in a fixed layer on <body>, so no preserve-3d painting
-     order can clip its info panel. It starts exactly over the tile's screen
-     rect, then moves FORWARD: scale 1.28, a slight shift toward the viewport
-     centre (<=40px), fully straight — it renders outside the tilted plane,
-     so it faces the viewer head-on. 2D transforms only. */
-  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var layer = document.createElement('div');
-  layer.id = 'flylayer';
-  layer.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(layer);
-  var open = null; /* {tile, clone, leaveTimer, removeTimer} */
-  var SCALE = 1.28;
+  <!-- ================= 02 PACKAGES ================= -->
+  <section id="packages">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-tag"><b>02</b>Packages</p>
+        <h2>Four packages. Fixed scope, fixed price — agreed in writing before we start.</h2>
+        <p class="sec-lede">Pick the level that matches where your business is today. Every package ends with a handover: you see the system working and learn how it runs.</p>
+      </div>
 
-  function closeClone(instant){
-    if(!open) return;
-    var st = open; open = null;
-    clearTimeout(st.leaveTimer); clearTimeout(st.removeTimer);
-    st.tile.classList.remove('dimmed');
-    if(instant || reduced){ st.clone.remove(); return; }
-    st.clone.style.transform = '';
-    st.clone.style.opacity = '0';
-    st.removeTimer = setTimeout(function(){ st.clone.remove(); }, 480);
-  }
+      <div class="grid2">
+        <article class="pkg">
+          <div class="vis"><img src="tiles-web/tile-quickfix.webp" alt="Quick Fix / Audit — glass slab" width="900" height="900"></div>
+          <div class="body">
+            <p class="aud">For local shops &amp; small services</p>
+            <h3>Quick Fix / Audit</h3>
+            <p class="desc">One problem zone, sorted: sales records, stock or spreadsheets put in order — plus a clean automatic report the owner reads at a glance.</p>
+            <p class="meta">2–3 days · 14 days of free corrections</p>
+            <div class="foot">
+              <p class="price">From<b>$550</b></p>
+              <a class="btn" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Quick%20Fix%20%2F%20Audit">Book a Strategy Call →</a>
+            </div>
+          </div>
+        </article>
 
-  function openClone(tile, instant){
-    if(open && open.tile === tile) return;
-    closeClone(true);
-    var r = tile.getBoundingClientRect();
-    if(r.width < 2 || r.height < 2) return;
-    var clone = tile.cloneNode(true);
-    clone.removeAttribute('id');
-    clone.classList.add('fly-clone');
-    clone.style.opacity = '0';
-    layer.appendChild(clone);
-    tile.classList.add('dimmed');
+        <article class="pkg">
+          <div class="vis">
+            <img src="tiles-web/tile-operational.webp" alt="Operational Upgrade — glass slab" width="900" height="900">
+            <span class="pop">Most popular</span>
+          </div>
+          <div class="body">
+            <p class="aud">For clinics, hotels &amp; shops with customer flow</p>
+            <h3>Operational Upgrade</h3>
+            <p class="desc">Online storefront and request intake, client &amp; sales records in order, and a basic AI assistant answering enquiries — with automatic reports to the owner.</p>
+            <p class="meta">7–10 business days · then $99/mo support</p>
+            <div class="foot">
+              <p class="price">From<b>$2,200</b></p>
+              <a class="btn" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Operational%20Upgrade">Book a Strategy Call →</a>
+            </div>
+          </div>
+        </article>
 
-    /* Box size: the tile's screen rect — except the box grows taller when
-       the info panel needs more room than the (perspective-squashed) rect
-       gives it, so the panel is never clipped. On desktop the panel already
-       fits and the box is exactly the rect. Width is fixed BEFORE measuring
-       the panel, so its height is measured at the clone's real width. */
-    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    var bw = r.width, bh = r.height;
-    clone.style.left = (cx - bw / 2) + 'px';
-    clone.style.width = bw + 'px';
-    clone.style.top = (cy - bh / 2) + 'px';
-    clone.style.height = bh + 'px';
-    void clone.offsetWidth;
-    var info = clone.querySelector('.info');
-    if(info){
-      var need = info.offsetHeight + 54; /* panel + a strip of the tile render above it */
-      if(need > bh){
-        bh = Math.min(need, window.innerHeight * 0.92);
-        clone.style.top = (cy - bh / 2) + 'px';
-        clone.style.height = bh + 'px';
-        void clone.offsetWidth;
-      }
-    }
+        <article class="pkg">
+          <div class="vis"><img src="tiles-web/tile-canadian.webp" alt="Canadian Business System — glass slab" width="900" height="900"></div>
+          <div class="body">
+            <p class="aud">For chains, medical centres &amp; growing businesses</p>
+            <h3>Canadian Business System</h3>
+            <p class="desc">Website &amp; portal, an AI administrator — automatic replies 24/7, a person in working hours — staff, sales &amp; finance controls, and analytics.</p>
+            <p class="meta">21–30 business days · 6 months support included</p>
+            <div class="foot">
+              <p class="price">From<b>$6,500</b></p>
+              <a class="btn" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Canadian%20Business%20System">Book a Strategy Call →</a>
+            </div>
+          </div>
+        </article>
 
-    /* target centre: a step toward the viewport centre, clamped so the
-       scaled clone stays fully on screen */
-    var vx = window.innerWidth / 2, vy = window.innerHeight / 2;
-    var dx = vx - cx, dy = vy - cy;
-    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-    var step = Math.min(40, dist * 0.15);
-    var tx = cx + dx / dist * step, ty = cy + dy / dist * step;
-    var hw = bw * SCALE / 2, hh = bh * SCALE / 2;
-    tx = (hw * 2 > window.innerWidth - 16) ? vx : Math.max(hw + 8, Math.min(window.innerWidth - hw - 8, tx));
-    ty = (hh * 2 > window.innerHeight - 16) ? vy : Math.max(hh + 8, Math.min(window.innerHeight - hh - 8, ty));
+        <article class="pkg">
+          <div class="vis"><img src="tiles-web/tile-enterprise.webp" alt="Enterprise / Turnkey — glass slab" width="900" height="900"></div>
+          <div class="body">
+            <p class="aud">For regional leaders, franchises &amp; investor readiness</p>
+            <h3>Enterprise / Turnkey</h3>
+            <p class="desc">Custom architecture, built turnkey: multi-agent AI automation across departments, full standards and operating logic. Every build starts with a paid Discovery — $1,440, fully credited toward the project.</p>
+            <p class="meta">Discovery first · 6 months VIP support included</p>
+            <div class="foot">
+              <p class="price">Discovery<b>$1,440 <span class="per">credited in full</span></b></p>
+              <a class="btn" href="mailto:makar@tmrc.global?subject=Strategy%20Call%20%E2%80%94%20Enterprise%20%2F%20Turnkey">Book a Strategy Call →</a>
+            </div>
+          </div>
+        </article>
+      </div>
 
-    open = { tile: tile, clone: clone, leaveTimer: 0, removeTimer: 0 };
-    if(instant || reduced) clone.style.transition = 'none';
-    void clone.offsetWidth; /* settle at the tile rect before animating */
-    clone.style.transform = 'translate(' + (tx - cx) + 'px,' + (ty - cy) + 'px) scale(' + SCALE + ')';
-    clone.style.opacity = '1';
+      <p class="note">Prices in USD. EUR and local-currency equivalents are quoted in your proposal.</p>
 
-    clone.addEventListener('mouseleave', function(){
-      if(!fine || !open || open.clone !== clone) return;
-      open.leaveTimer = setTimeout(function(){ closeClone(); }, 250);
-    });
-    clone.addEventListener('mouseenter', function(){
-      if(open && open.clone === clone) clearTimeout(open.leaveTimer);
-    });
-    clone.addEventListener('click', function(e){
-      if(fine) return; /* mouse: the clone is the link — let it navigate */
-      if(e.target.closest('.cta')) return; /* touch, 2nd tap on CTA: follow the link */
-      e.preventDefault();
-      closeClone();
-    });
-  }
+      <div class="pick">
+        <a href="#packages"><span class="arr">→</span><span class="q">One area is a mess — records, stock, or reports</span><span class="a">Quick Fix / Audit</span></a>
+        <a href="#packages"><span class="arr">→</span><span class="q">Customers write and call — and get answered too late</span><span class="a">Operational Upgrade</span></a>
+        <a href="#packages"><span class="arr">→</span><span class="q">A team or several locations — everything must run the same way</span><span class="a">Canadian Business System</span></a>
+        <a href="#packages"><span class="arr">→</span><span class="q">Franchise, partners, or investors on the horizon</span><span class="a">Enterprise / Turnkey</span></a>
+      </div>
+    </div>
+  </section>
 
-  document.querySelectorAll('.tile.pkg').forEach(function(tile){
-    tile.addEventListener('mouseenter', function(){ if(fine) openClone(tile); });
-    tile.addEventListener('focus', function(){ openClone(tile); });
-    tile.addEventListener('click', function(e){
-      if(!fine){ e.preventDefault(); openClone(tile); } /* touch: first tap opens, never navigates */
-    });
-  });
-  document.addEventListener('focusin', function(e){
-    if(open && e.target !== open.tile && !open.clone.contains(e.target)) closeClone(true);
-  });
-  document.addEventListener('click', function(e){
-    if(open && !e.target.closest('.fly-clone') && !e.target.closest('.tile.pkg')) closeClone();
-  });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' || e.key === 'Esc') closeClone();
-  });
-  window.addEventListener('resize', function(){ closeClone(true); });
+  <!-- ================= 03 HOW IT WORKS ================= -->
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-tag"><b>03</b>How it works</p>
+        <h2>Three steps, no surprises</h2>
+        <p class="sec-lede">You always know what happens next, what it costs, and when it's done.</p>
+      </div>
+      <div class="steps">
+        <div class="card">
+          <p class="num">Step 1</p>
+          <h3>Audit</h3>
+          <p>A short call or visit. You show us where requests, bookings or records get stuck — we confirm the scope and the fixed price in writing.</p>
+        </div>
+        <div class="card">
+          <p class="num">Step 2</p>
+          <h3>Build</h3>
+          <p>We assemble your system from proven, ready-made modules and configure it for your business — that's why it's days, not months. You see progress as we go.</p>
+        </div>
+        <div class="card">
+          <p class="num">Step 3</p>
+          <h3>Handover + support</h3>
+          <p>We walk you through the finished system, hand over a plain-language guide and every account — then stay on support, so it keeps running while you run the business.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  /* Capture hooks: #final = settled frame; #fly-<name> = that tile's overlay clone open.
-     noanim is added BEFORE measuring any rect, so wraps sit at rest. */
-  var h = window.location.hash;
-  if(h === '#final' || h.indexOf('#fly-') === 0){
-    stage.classList.add('noanim');
-    void stage.offsetWidth;
-  }
-  if(h.indexOf('#fly-') === 0){
-    var t = document.getElementById('tile-' + h.slice(5));
-    if(t) openClone(t, true);
-  }
-})();
-</script>
+  <!-- ================= 04 WHY ================= -->
+  <section id="why">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-tag"><b>04</b>Why a Canadian partner</p>
+        <h2>A system you can be proud to show</h2>
+        <p class="sec-lede">Owners tell us the same thing: once the business runs on a proper system, they show it to everyone in town. That pride is built on plain, verifiable facts:</p>
+      </div>
+      <div class="why-list">
+        <div class="why"><span class="tick">✓</span><p><b>A real Canadian company.</b> Spatynex Inc. is based in St. John's, Newfoundland, Canada — a named company with a public page and a person who answers, not an anonymous freelancer.</p></div>
+        <div class="why"><span class="tick">✓</span><p><b>North-American standard.</b> Your website, records and routines are built the way Canadian businesses run them — the level your customers and partners recognise.</p></div>
+        <div class="why"><span class="tick">✓</span><p><b>Fixed price, in writing, before work starts.</b> No hourly billing, no "as we go". The price we agree is the price you pay.</p></div>
+        <div class="why"><span class="tick">✓</span><p><b>Proof of the work.</b> Completed system projects come with a Certificate of Project Completion issued by Spatynex Inc. and a display badge — our own document certifying our own work, ready to show in your shop and online.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-tag">Contact</p>
+        <h2>Tell us what's chaotic — we'll tell you what we'd fix first</h2>
+        <p class="sec-lede">One short message is enough: what your business does, and the one thing that bothers you most. We reply during business hours (Newfoundland time).</p>
+      </div>
+      <div class="contact-grid">
+        <a class="contact-card" href="mailto:makar@tmrc.global">
+          <p class="cl">Email</p>
+          <p class="cv">makar@tmrc.global</p>
+          <p class="cs">The fastest way to reach us — one short message is enough.</p>
+        </a>
+        <a class="contact-card" href="https://wa.me/17093773397">
+          <p class="cl">WhatsApp</p>
+          <p class="cv">+1 709 377 3397</p>
+          <p class="cs">Message us on WhatsApp — we reply during business hours.</p>
+        </a>
+        <a class="contact-card" href="https://www.facebook.com/profile.php?id=61597061044310">
+          <p class="cl">Facebook</p>
+          <p class="cv">Spatynex Inc.</p>
+          <p class="cs">Our public page — follow the work and message us there.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="tmrc">A <b>TMRC</b> company — The Malachite Revolution | Global Metasystem Corporation</p>
+    <p class="copy">© 2026 Spatynex Inc. — St. John's, Newfoundland and Labrador, Canada.</p>
+  </div>
+</footer>
+
 </body>
 </html>
